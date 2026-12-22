@@ -1,0 +1,633 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      name="description"
+      content="Prueba Zancada, una agenda de running en Elche. Consulta los próximos entrenamientos, reserva plaza y cancela desde el móvil con datos de ejemplo."
+    />
+    <meta name="theme-color" content="#10292f" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2310292f'/%3E%3Cpath d='M12 6h6l-8 20H4zM22 6h6l-8 20h-6z' fill='%23ceff66'/%3E%3C/svg%3E"
+    />
+    <title>Zancada · Club de running</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        color: #101f24;
+        background: #f4f6f7;
+        font:
+          16px/1.45 -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          sans-serif;
+      }
+      main,
+      header,
+      footer {
+        width: min(1060px, 92%);
+        margin: auto;
+      }
+      header,
+      footer,
+      .line,
+      article,
+      nav {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      header {
+        padding: 24px 0;
+      }
+      .brand {
+        font: bold italic 26px Arial;
+        letter-spacing: -1.6px;
+      }
+      .brand i {
+        display: inline-block;
+        background: #fa512e;
+        transform: skew(-24deg);
+        width: 9px;
+        height: 20px;
+        box-shadow: 12px 0 #fa512e;
+        margin: 0 20px 0 5px;
+      }
+      button,
+      input {
+        font: inherit;
+      }
+      button {
+        border: none;
+        background: #13272e;
+        color: white;
+        font-size: 15px;
+        font-weight: 650;
+        border-radius: 10px;
+        padding: 12px 20px;
+        cursor: pointer;
+        min-height: 44px;
+      }
+      button:hover {
+        filter: brightness(1.16);
+      }
+      button:focus-visible,
+      input:focus-visible {
+        outline: 3px solid #227bff;
+        outline-offset: 3px;
+      }
+      button:disabled {
+        background: #e8eced;
+        color: #526267;
+        cursor: default;
+      }
+      .ghost {
+        border: 1px solid #c8d2d5;
+        background: white;
+        color: #14282e;
+      }
+      .hero {
+        background: #10292f;
+        color: white;
+        position: relative;
+        overflow: hidden;
+        padding: 38px 42px;
+        border-radius: 22px;
+      }
+      .hero svg {
+        position: absolute;
+        height: 100%;
+        right: 0;
+        top: 0;
+        width: 54%;
+      }
+      .hero div {
+        position: relative;
+      }
+      .tag {
+        font: bold 13px Arial;
+        text-transform: uppercase;
+        letter-spacing: 1.6px;
+        color: #ceff66;
+      }
+      h1 {
+        font: 900 clamp(42px, 6.1vw, 76px) / 0.97 Arial;
+        letter-spacing: -0.065em;
+        margin: 19px 0;
+      }
+      h1 em {
+        color: #d1ff65;
+      }
+      p,
+      h2,
+      h3 {
+        margin: 0;
+      }
+      h2 {
+        font-size: 26px;
+        letter-spacing: -1px;
+      }
+      h3 {
+        font-size: 19px;
+        letter-spacing: -0.5px;
+      }
+      .line {
+        margin: 30px 0 16px;
+      }
+      .line span,
+      small,
+      footer,
+      article p {
+        color: #51636b;
+        font-size: 14px;
+      }
+      nav {
+        gap: 7px;
+        margin-bottom: 18px;
+      }
+      nav button {
+        flex: 1;
+        background: white;
+        color: #35494f;
+        border: 1px solid #dae1e2;
+        padding: 10px 0;
+      }
+      nav b {
+        display: block;
+        font-size: 21px;
+      }
+      nav button[aria-pressed="true"] {
+        background: #10292f;
+        color: #d1ff65;
+        border-color: #10292f;
+      }
+      article {
+        background: white;
+        border: 1px solid #e1e6e8;
+        border-radius: 16px;
+        padding: 20px 24px;
+        margin: 10px 0;
+        gap: 24px;
+      }
+      time {
+        font-size: 24px;
+        font-weight: 720;
+        letter-spacing: -1px;
+        font-variant-numeric: tabular-nums;
+      }
+      article div:nth-child(2) {
+        flex: 1;
+      }
+      article p {
+        margin-top: 4px;
+      }
+      article button {
+        width: 128px;
+      }
+      .spots {
+        font-weight: 600;
+        font-size: 14px;
+        min-width: 105px;
+      }
+      meter {
+        display: block;
+        width: 100%;
+        height: 9px;
+        margin-top: 5px;
+        border: 0;
+        background: #e6eded;
+        border-radius: 8px;
+        overflow: hidden;
+      }
+      meter::-webkit-meter-bar {
+        background: #e6eded;
+        border: 0;
+      }
+      meter::-webkit-meter-optimum-value {
+        background: #16836b;
+      }
+      meter.low::-webkit-meter-optimum-value {
+        background: #ef552f;
+      }
+      footer {
+        margin: 26px auto 36px;
+        flex-wrap: wrap;
+      }
+      footer button {
+        padding: 8px 0;
+        background: none;
+        color: #31515c;
+        text-decoration: underline;
+      }
+      dialog {
+        border: none;
+        border-radius: 20px;
+        color: inherit;
+        width: min(440px, 93%);
+        padding: 26px;
+      }
+      dialog::backdrop {
+        background: #0b1c22aa;
+      }
+      dialog h2 {
+        margin-bottom: 14px;
+      }
+      dialog p {
+        margin: 10px 0;
+      }
+      dialog button {
+        margin: 10px 6px 0 0;
+      }
+      label {
+        display: block;
+        margin: 12px 0;
+        font-weight: 600;
+      }
+      input {
+        display: block;
+        padding: 11px;
+        width: 100%;
+        border: 1px solid #9aadb4;
+        border-radius: 8px;
+        margin-top: 5px;
+      }
+      #err {
+        color: #ae2611;
+      }
+      #info {
+        background: #e1f3eb;
+        padding: 12px;
+        border-radius: 10px;
+      }
+      #info:empty,
+      #err:empty {
+        display: none;
+      }
+      .empty {
+        padding: 30px;
+        background: white;
+        border-radius: 14px;
+      }
+      strong {
+        font-variant-numeric: tabular-nums;
+      }
+      @media (max-width: 680px) {
+        header {
+          padding: 18px 0;
+        }
+        .brand {
+          font-size: 22px;
+        }
+        header button {
+          padding: 10px;
+          font-size: 14px;
+        }
+        .hero {
+          padding: 24px 19px;
+        }
+        .hero svg {
+          right: -16%;
+          width: 70%;
+          opacity: 0.6;
+        }
+        .hero p {
+          max-width: 65%;
+          font-size: 14px;
+        }
+        h1 {
+          font-size: 43px;
+        }
+        .tag {
+          font-size: 11px;
+        }
+        .line {
+          margin: 22px 0 12px;
+        }
+        .line h2 {
+          font-size: 21px;
+        }
+        .line span {
+          font-size: 13px;
+        }
+        nav {
+          gap: 4px;
+        }
+        nav button {
+          font-size: 13px;
+          border-radius: 8px;
+        }
+        nav b {
+          font-size: 19px;
+        }
+        article {
+          display: grid;
+          grid-template-columns: 74px 1fr;
+          padding: 16px;
+          gap: 14px 12px;
+        }
+        article button {
+          justify-self: end;
+          width: 100%;
+          max-width: 160px;
+        }
+        .spots {
+          min-width: 90px;
+          font-size: 13px;
+        }
+        article p {
+          font-size: 13px;
+        }
+        time {
+          font-size: 21px;
+        }
+        footer {
+          gap: 3px;
+        }
+        h3 {
+          font-size: 18px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="brand"><i></i>ZANCADA</div>
+      <button id="mine" class="ghost">Mis reservas</button>
+    </header>
+    <main>
+      <section class="hero">
+        <svg
+          viewBox="0 0 510 280"
+          preserveAspectRatio="xMidYMid slice"
+          aria-hidden="true"
+        >
+          <g
+            transform="translate(330 135) rotate(34)"
+            fill="none"
+            stroke="#fe592f"
+          >
+            <path d="M-120 480V0a120 120 0 0 1 240 0v480" stroke-width="128" />
+            <g stroke="#ffb098" stroke-width="1.5">
+              <path d="M-162 480V0a162 162 0 0 1 324 0v480" />
+              <path d="M-141 480V0a141 141 0 0 1 282 0v480" />
+              <path d="M-120 480V0a120 120 0 0 1 240 0v480" />
+              <path d="M-99 480V0a99 99 0 0 1 198 0v480" />
+              <path d="M-78 480V0a78 78 0 0 1 156 0v480" />
+            </g>
+            <path d="M-184 45h128" stroke="#fff" stroke-width="5" />
+            <path
+              d="M-184 54h128"
+              stroke="#fff"
+              stroke-dasharray="4 4"
+              stroke-width="4"
+            />
+          </g>
+        </svg>
+        <div>
+          <span class="tag">Club de running · Elche</span>
+          <h1>Tu próximo<br /><em>entreno.</em></h1>
+          <p>Elige tu ritmo y reserva plaza con el grupo.</p>
+        </div>
+      </section>
+      <div class="line">
+        <h2 id="heading">Entrenamientos</h2>
+        <span id="month"></span>
+      </div>
+      <nav id="days" aria-label="Próximos siete días"></nav>
+      <p id="info" role="status"></p>
+      <section id="rows" aria-live="polite"></section>
+    </main>
+    <footer>
+      <span>Demo · Las reservas se guardan solo en este navegador</span
+      ><button id="reset">Restablecer demo</button>
+    </footer>
+    <dialog id="modal" aria-labelledby="title">
+      <h2 id="title"></h2>
+      <div id="body"></div>
+      <p id="err" role="alert"></p>
+      <button id="back" class="ghost">Volver</button
+      ><button id="ok">Confirmar</button>
+    </dialog>
+    <script>
+      const $ = (id) => document.getElementById(id),
+        key = "zancada.reservas.v1",
+        today = new Date(),
+        dates = Array.from(
+          { length: 7 },
+          (_, i) =>
+            new Date(
+              today.getFullYear(),
+              today.getMonth(),
+              today.getDate() + 1 + i,
+              12,
+            ),
+        ),
+        format = (d, opts) => d.toLocaleDateString("es-ES", opts);
+      // Cada fila define hora, actividad, lugar, nivel y aforo.
+      const workouts = [
+        ["07:30", "Rodaje suave", "Parque Municipal", "5 km · Iniciación", 12],
+        [
+          "18:00",
+          "Series en pista",
+          "Pista de atletismo",
+          "6 × 400 m · Intermedio",
+          10,
+        ],
+        [
+          "19:30",
+          "Fuerza para correr",
+          "Parque Deportivo",
+          "45 min · Todos los niveles",
+          8,
+        ],
+      ];
+      const sessions = dates.flatMap((d, i) =>
+        workouts.map(([hour, name, place, level, cap], j) => ({
+          id: [d.getFullYear(), d.getMonth() + 1, d.getDate(), hour].join("-"),
+          d,
+          i,
+          hour,
+          name,
+          place,
+          level,
+          cap,
+          left: [4, 1, 0, 6, 2, 3, 5][(d.getDate() + j) % 7],
+        })),
+      );
+      let day = 0,
+        mine = false,
+        bookings = [],
+        handler,
+        readable = true;
+      // Las reservas pertenecen a este navegador. Nunca se envían al servidor.
+      function read() {
+        const a = JSON.parse(localStorage.getItem(key) ?? "[]");
+        if (
+          !Array.isArray(a) ||
+          a.some(
+            (x) =>
+              !x ||
+              typeof x.id !== "string" ||
+              typeof x.email !== "string" ||
+              typeof x.name !== "string",
+          ) ||
+          new Set(a.map((x) => x.id)).size !== a.length
+        )
+          throw Error();
+        return a;
+      }
+      function load() {
+        try {
+          bookings = read();
+          readable = true;
+        } catch {
+          readable = false;
+          $("info").textContent =
+            "No se pueden leer las reservas. Comprueba el almacenamiento del navegador.";
+        }
+      }
+      const booked = (s) => bookings.some((b) => b.id === s.id),
+        left = (s) => s.left - Number(booked(s)),
+        dateText = (s) =>
+          format(s.d, { weekday: "long", day: "numeric", month: "long" }) +
+          " · " +
+          s.hour;
+      function render() {
+        $("mine").textContent = mine
+          ? "Ver horarios"
+          : "Mis reservas (" + sessions.filter(booked).length + ")";
+        $("heading").textContent = mine ? "Mis reservas" : "Entrenamientos";
+        $("month").textContent = mine
+          ? "Próximos 7 días"
+          : format(dates[day], { month: "long", year: "numeric" });
+        $("days").style.display = mine ? "none" : "flex";
+        $("days").innerHTML = dates
+          .map(
+            (d, i) =>
+              `<button data-day="${i}" aria-label="${format(d, { dateStyle: "full" })}" aria-pressed="${day === i}">${format(d, { weekday: "short" }).replace(".", "").toUpperCase()}<b>${d.getDate()}</b></button>`,
+          )
+          .join("");
+        $("rows").innerHTML =
+          sessions
+            .filter((s) => (mine ? booked(s) : s.i === day))
+            .map(
+              (s) =>
+                `<article><div><time>${s.hour}</time></div><div><h3>${s.name}</h3><p>${mine ? dateText(s) + " · " : ""}${s.place}</p><p>${s.level}</p></div><div class="spots">${left(s) ? (left(s) === 1 ? "Última plaza" : left(s) + " plazas") : "Completo"}<meter aria-label="Plazas ocupadas" class="${left(s) < 2 ? "low" : ""}" value="${s.cap - left(s)}" max="${s.cap}"></meter></div><button data-id="${s.id}" ${booked(s) ? 'class="ghost"' : ""} ${!readable || (!booked(s) && !left(s)) ? "disabled" : ""}>${booked(s) ? "Cancelar" : left(s) ? "Reservar" : "Sin plazas"}</button></article>`,
+            )
+            .join("") ||
+          '<p class="empty">Todavía no tienes reservas para los próximos siete días. En «Ver horarios» puedes elegir un entreno.</p>';
+      }
+      function modal(title, body, ok, fn) {
+        $("title").textContent = title;
+        $("body").innerHTML = body;
+        $("ok").textContent = ok;
+        $("err").textContent = "";
+        $("ok").disabled = false;
+        handler = fn;
+        $("modal").showModal();
+      }
+      // Comprueba si otra pestaña ha cambiado los datos antes de guardar.
+      function commit(change, msg) {
+        if (!$("modal").open || $("ok").disabled) return;
+        try {
+          const current = read();
+          if (JSON.stringify(current) !== JSON.stringify(bookings)) {
+            bookings = current;
+            render();
+            $("ok").disabled = true;
+            $("err").textContent =
+              "Las reservas han cambiado en otra pestaña. Vuelve y revisa las plazas.";
+            return;
+          }
+          const next = change(current);
+          localStorage.setItem(key, JSON.stringify(next));
+          bookings = next;
+          $("modal").close();
+          $("info").textContent = msg;
+          render();
+        } catch {
+          $("err").textContent =
+            "No se pudo guardar. Se conservan tus datos. Revisa el almacenamiento y vuelve a intentarlo.";
+        }
+      }
+      $("rows").onclick = (e) => {
+        const s = sessions.find((x) => x.id === e.target.dataset.id);
+        if (!s || !readable) return;
+        const summary = `<strong>${s.name}</strong><p>${dateText(s)}<br>${s.place} · ${s.level}</p>`;
+        if (booked(s))
+          return modal("¿Liberar tu plaza?", summary, "Sí, cancelar", () =>
+            commit(
+              (a) => a.filter((b) => b.id !== s.id),
+              "Reserva cancelada. Tu plaza vuelve a estar disponible.",
+            ),
+          );
+        if (!left(s)) return;
+        modal(
+          "Reserva tu plaza",
+          summary +
+            '<form id="form"><label>Nombre<input id="name" required minlength="2" maxlength="60" value="Alex Demo" autocomplete="off"></label><label>Correo electrónico<input id="email" type="email" required maxlength="120" value="alex@example.com" autocomplete="off"></label><small>Puedes probar con estos datos ficticios. No se envían correos.</small></form>',
+          "Confirmar reserva",
+          () => {
+            let name = $("name").value.trim(),
+              email = $("email").value.trim().toLowerCase();
+            if (!$("form").reportValidity()) return;
+            if (
+              !/\p{L}.*\p{L}/u.test(name) ||
+              !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
+            ) {
+              $("err").textContent =
+                "Revisa el nombre y usa un correo completo.";
+              return;
+            }
+            commit(
+              (a) => [...a, { id: s.id, name, email }],
+              "Plaza reservada para " + s.name + " · " + dateText(s) + ".",
+            );
+          },
+        );
+        $("form").onsubmit = (ev) => {
+          ev.preventDefault();
+          handler();
+        };
+      };
+      $("ok").onclick = () => handler();
+      $("back").onclick = () => $("modal").close();
+      $("days").onclick = (e) => {
+        let b = e.target.closest("button");
+        if (b) {
+          day = +b.dataset.day;
+          $("info").textContent = "";
+          render();
+          $("days").children[day].focus();
+        }
+      };
+      $("mine").onclick = () => {
+        mine = !mine;
+        $("info").textContent = "";
+        load();
+        render();
+      };
+      $("reset").onclick = () =>
+        modal(
+          "Restablecer demo",
+          "<p>Se eliminarán tus reservas de prueba de Zancada en este navegador.</p>",
+          "Restablecer",
+          () => commit(() => [], "Demo restablecida."),
+        );
+      window.addEventListener("storage", (e) => {
+        if (e.key === key && !$("modal").open) {
+          load();
+          render();
+        }
+      });
+      load();
+      render();
+    </script>
+  </body>
+</html>
